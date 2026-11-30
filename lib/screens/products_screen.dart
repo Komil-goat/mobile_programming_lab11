@@ -51,7 +51,7 @@ class ProductsScreen extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.all(16),
                     child: OutlinedButton(
-                      onPressed: () {},
+                      onPressed: () => context.read<ProductsCubit>().loadMore(),
                       child: Text(
                         'Load more (${products.length} of $total)',
                       ),
