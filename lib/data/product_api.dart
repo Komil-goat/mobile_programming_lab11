@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -37,10 +38,21 @@ class ProductApi {
   }
 
   Future<Map<String, dynamic>> _get(Uri uri) async {
-    final response = await _client.get(uri);
+    final http.Response response;
+    try {
+      response = await _client.get(uri).timeout(const Duration(seconds: 10));
+    } on TimeoutException {
+      throw const ApiException('The server took too long to respond. Please try again.');
+    } on http.ClientException {
+      throw const ApiException('No internet connection. Please check your network and try again.');
+    }
     if (response.statusCode != 200) { // 3.
       throw ApiException('Server answered ${response.statusCode}');
     }
-    return jsonDecode(response.body) as Map<String, dynamic>; // 4.
+    try {
+      return jsonDecode(response.body) as Map<String, dynamic>; // 4.
+    } on FormatException {
+      throw const ApiException('Received invalid data from the server.');
+    }
   }
 }
